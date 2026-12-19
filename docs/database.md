@@ -28,5 +28,16 @@ notifications, audit_log, settings.
 ## Tested (then rolled back)
 21 checks covering privacy, notice, overlap, double approval, decline reason, self-approval and restricted pairs.
 
+## Sign-in
+- Staff sign in with employee number + password. The `staff-login` Edge Function looks up the email on the
+  server and returns a session; unknown number, wrong password and switched-off account all give the same message.
+- Three demo accounts exist (0028 staff, 0004 manager, 0001 admin). Everyone else has no login yet.
+- Managers only see their own teams' balances through `visible_balances`; `available_days` is not callable by users.
+
+## Tested end to end (browser, real database)
+Signed-out redirect, bad login message, staff cannot open the manager page, notice rule, send request,
+manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 on the planner.
+
 ## Not built yet
-Sign-in screens connected to Supabase Auth, invitations, emails, PDF/Excel export, year-end rollover.
+Invitation emails and password recovery, employee admin screens (add / transfer / suspend), notifications inbox,
+PDF/Excel export, settings screens, year-end rollover, mobile install (PWA), automated tests.

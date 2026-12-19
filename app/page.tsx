@@ -1,9 +1,52 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import { createClient } from "@/lib/supabase/client";
 
-// Screen 1: sign-in. (Mock-up only: the buttons just jump to the next screen.)
+// Sign in with employee number + password.
 export default function Login() {
+  const router = useRouter();
+  const [number, setNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      // The server looks up the email for this employee number and checks the password.
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/staff-login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employee_number: number, password }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        setError(body.error ?? "Could not sign in. Please try again.");
+        return;
+      }
+      const { error: sessionError } = await createClient().auth.setSession({
+        access_token: body.access_token,
+        refresh_token: body.refresh_token,
+      });
+      if (sessionError) {
+        setError("Could not sign in. Please try again.");
+        return;
+      }
+      router.push("/home");
+      router.refresh();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="flex min-h-screen flex-col bg-navy">
       <div className="flex justify-end p-4">
@@ -15,7 +58,7 @@ export default function Login() {
             <CalendarDays size={28} aria-hidden />
             <h1 className="text-2xl font-bold text-navy dark:text-white">Holiday Planner</h1>
           </div>
-          <form className="space-y-4">
+          <form onSubmit={submit} className="space-y-4">
             <div>
               <label htmlFor="emp" className="mb-1 block text-sm font-medium">
                 Employee number
@@ -23,7 +66,10 @@ export default function Login() {
               <input
                 id="emp"
                 inputMode="numeric"
-                placeholder="e.g. 0042"
+                autoComplete="username"
+                required
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
                 className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
               />
             </div>
@@ -34,23 +80,31 @@ export default function Login() {
               <input
                 id="pw"
                 type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
               />
             </div>
-            <Link
-              href="/employee"
-              className="block h-12 rounded-lg bg-teal text-center font-semibold leading-[3rem] text-white hover:opacity-90"
+            {error && (
+              <p role="alert" className="rounded-lg bg-rose-100 p-3 text-sm text-rose-900 dark:bg-rose-900/40 dark:text-rose-100">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={busy}
+              className="h-12 w-full rounded-lg bg-teal font-semibold text-white hover:opacity-90 disabled:opacity-50"
             >
-              Sign in as staff (demo)
-            </Link>
-            <Link
-              href="/manager"
-              className="block h-12 rounded-lg border border-teal text-center font-semibold leading-[3rem] text-teal hover:bg-teal-soft dark:hover:bg-white/10"
-            >
-              Sign in as manager (demo)
-            </Link>
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
             <p className="text-center text-sm text-slate-500 dark:text-slate-300">
-              Forgotten your password? We&apos;ll email a secure link.
+              Forgotten your password? Ask your manager to send a reset link.
+            </p>
+            <p className="rounded-lg bg-teal-soft p-3 text-center text-xs text-navy dark:bg-teal/20 dark:text-white">
+              Test system. Demo numbers: <strong>0028</strong> staff, <strong>0004</strong> manager,{" "}
+              <strong>0001</strong> administrator.
             </p>
           </form>
         </div>

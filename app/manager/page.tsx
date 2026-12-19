@@ -1,47 +1,141 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, X } from "lucide-react";
+import { redirect } from "next/navigation";
 import Header from "@/components/Header";
+import DecisionList, { type DecisionItem } from "@/components/DecisionList";
 import { Card } from "@/components/ui";
-import { departments, pendingForManager } from "@/lib/mock";
+import { getMe, isManager } from "@/lib/data";
+import { HOLIDAY_YEAR } from "@/lib/config";
+import { isWorkingDay, parseKey, toKey } from "@/lib/days";
+import { formatRange } from "@/lib/format";
+
+type Emp = { id: string; full_name: string; team_id: string; role: string };
+type Req = {
+  id: string;
+  reference: string;
+  employee_id: string;
+  start_date: string;
+  end_date: string;
+  working_days: number;
+  status: string;
+  comment: string | null;
+};
 
 // Screen 4: manager dashboard. Review cover, then approve or decline.
-export default function ManagerDashboard() {
-  const [decisions, setDecisions] = useState<Record<string, "Approved" | "Declined">>({});
-  const [declining, setDeclining] = useState<string | null>(null);
-  const [reason, setReason] = useState("");
+export default async function ManagerDashboard() {
+  const { supabase, me } = await getMe();
+  if (!isManager(me)) redirect("/employee");
 
-  function decide(ref: string, outcome: "Approved" | "Declined") {
-    setDecisions((d) => ({ ...d, [ref]: outcome }));
-    setDeclining(null);
-    setReason("");
+  const [teamsR, empsR, reqsR, balR] = await Promise.all([
+    supabase.from("teams").select("id, name, max_off_at_once").order("name"),
+    supabase.from("employees").select("id, full_name, team_id, role").eq("status", "active"),
+    supabase
+      .from("leave_requests")
+      .select("id, reference, employee_id, start_date, end_date, working_days, status, comment")
+      .in("status", ["pending", "approved", "cancellation_pending"])
+      .gte("start_date", `${HOLIDAY_YEAR}-01-01`)
+      .lte("end_date", `${HOLIDAY_YEAR}-12-31`)
+      .order("start_date"),
+    supabase.rpc("visible_balances", { yr: HOLIDAY_YEAR }),
+  ]);
+
+  const emps = (empsR.data ?? []) as Emp[];
+  const reqs = (reqsR.data ?? []) as Req[];
+  const empById = new Map(emps.map((e) => [e.id, e]));
+  const balance = new Map(
+    ((balR.data ?? []) as { employee_id: string; available: number }[]).map((b) => [
+      b.employee_id,
+      Number(b.available),
+    ]),
+  );
+  const visibleTeamIds = new Set(emps.map((e) => e.team_id));
+  const teams = (teamsR.data ?? []).filter((t) => visibleTeamIds.has(t.id));
+  const teamById = new Map(teams.map((t) => [t.id, t]));
+
+  // Cover: how many of the same team are already off on each working day of a request?
+  function workingDaysOf(start: string, end: string) {
+    const out: string[] = [];
+    for (let d = parseKey(start); toKey(d) <= end; d.setDate(d.getDate() + 1)) {
+      if (isWorkingDay(d)) out.push(toKey(d));
+    }
+    return out;
+  }
+  function offOn(day: string, teamId: string, excludeId?: string) {
+    return reqs.filter(
+      (r) =>
+        r.id !== excludeId &&
+        empById.get(r.employee_id)?.team_id === teamId &&
+        r.start_date <= day &&
+        r.end_date >= day,
+    ).length;
   }
 
-  const awayToday = [2, 1, 1, 2, 0]; // fictional
+  const today = toKey(new Date());
+  const todayWorking = isWorkingDay(parseKey(today));
+
+  const items: DecisionItem[] = reqs
+    .filter((r) => r.status === "pending" || r.status === "cancellation_pending")
+    .map((r) => {
+      const emp = empById.get(r.employee_id);
+      const team = emp ? teamById.get(emp.team_id) : undefined;
+      const limit = team?.max_off_at_once ?? 1;
+      let peak = 0;
+      let peakDay = "";
+      for (const day of workingDaysOf(r.start_date, r.end_date)) {
+        const n = emp ? offOn(day, emp.team_id, r.id) : 0;
+        if (n > peak) {
+          peak = n;
+          peakDay = day;
+        }
+      }
+      let cover = "No clashes";
+      let coverLevel: DecisionItem["coverLevel"] = "ok";
+      if (peak + 1 > limit) {
+        cover = `Over the limit: ${peak} of ${limit} already off on ${formatRange(peakDay, peakDay)}`;
+        coverLevel = "over";
+      } else if (peak + 1 === limit) {
+        cover = `Would reach the limit (${limit} of ${limit}) on ${formatRange(peakDay, peakDay)}`;
+        coverLevel = "warn";
+      } else if (peak > 0) {
+        cover = `${peak} of ${limit} already off at the busiest point`;
+      }
+
+      const mustBeAdmin = me.role !== "admin" && (r.employee_id === me.id || emp?.role !== "employee");
+      return {
+        id: r.id,
+        reference: r.reference,
+        who: emp?.full_name ?? "Unknown",
+        team: team?.name ?? "",
+        dates: formatRange(r.start_date, r.end_date),
+        days: r.working_days,
+        balanceNow: balance.get(r.employee_id) ?? 0,
+        isCancellation: r.status === "cancellation_pending",
+        comment: r.comment,
+        cover,
+        coverLevel,
+        blocked: mustBeAdmin ? "Managers' own requests are decided by the administrator." : null,
+      };
+    });
 
   return (
     <>
-      <Header role="manager" />
+      <Header role={me.role} name={me.full_name} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
-        <h1 className="text-xl font-bold">Manager dashboard · London Kitchen</h1>
+        <h1 className="text-xl font-bold">Manager dashboard</h1>
 
         <Card>
           <h2 className="mb-3 font-semibold">Away today (against each team&apos;s limit)</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {departments.map((d, i) => {
-              const full = awayToday[i] >= d.limit;
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {teams.map((t) => {
+              const n = todayWorking ? offOn(today, t.id) : 0;
               return (
-                <li
-                  key={d.name}
-                  className="rounded-lg border border-slate-200 p-3 dark:border-white/10"
-                >
-                  <p className="text-sm font-medium">{d.name}</p>
+                <li key={t.id} className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
+                  <p className="text-sm font-medium">{t.name}</p>
                   <p className="text-2xl font-bold">
-                    {awayToday[i]} <span className="text-base font-normal">of {d.limit}</span>
+                    {n} <span className="text-base font-normal">of {t.max_off_at_once}</span>
                   </p>
-                  {full && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">At limit</p>}
+                  {n >= t.max_off_at_once && (
+                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">At limit</p>
+                  )}
                 </li>
               );
             })}
@@ -52,73 +146,8 @@ export default function ManagerDashboard() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 font-semibold">Requests waiting for you</h2>
-          <ul className="divide-y divide-slate-200 dark:divide-white/10">
-            {pendingForManager.map((r) => {
-              const decision = decisions[r.ref];
-              const risky = r.cover.startsWith("Would");
-              return (
-                <li key={r.ref} className="py-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold">{r.who}</p>
-                      <p className="text-sm text-slate-500 dark:text-slate-300">
-                        {r.dates} · {r.days} working days · balance {r.balance} → {r.balance - r.days}
-                      </p>
-                      <p
-                        className={`mt-1 flex items-center gap-1 text-sm ${
-                          risky ? "font-semibold text-amber-700 dark:text-amber-300" : ""
-                        }`}
-                      >
-                        {risky && <AlertTriangle size={16} aria-hidden />}
-                        Cover: {r.cover}
-                      </p>
-                    </div>
-
-                    {decision ? (
-                      <p className="font-semibold text-teal">{decision} (saved)</p>
-                    ) : (
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => decide(r.ref, "Approved")}
-                          className="flex h-11 items-center gap-1 rounded-lg bg-teal px-4 font-semibold text-white"
-                        >
-                          <Check size={18} aria-hidden /> Approve
-                        </button>
-                        <button
-                          onClick={() => setDeclining(r.ref)}
-                          className="flex h-11 items-center gap-1 rounded-lg border border-rose-600 px-4 font-semibold text-rose-700 dark:text-rose-300"
-                        >
-                          <X size={18} aria-hidden /> Decline
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {declining === r.ref && !decision && (
-                    <div className="mt-3 space-y-2">
-                      <label htmlFor={`reason-${r.ref}`} className="block text-sm font-medium">
-                        Reason for declining (required, the employee will see this)
-                      </label>
-                      <input
-                        id={`reason-${r.ref}`}
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white"
-                      />
-                      <button
-                        disabled={reason.trim() === ""}
-                        onClick={() => decide(r.ref, "Declined")}
-                        className="h-11 rounded-lg bg-rose-700 px-4 font-semibold text-white disabled:opacity-40"
-                      >
-                        Confirm decline
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <h2 className="mb-3 font-semibold">Requests waiting for a decision ({items.length})</h2>
+          <DecisionList items={items} />
         </Card>
       </main>
     </>

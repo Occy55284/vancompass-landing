@@ -3,23 +3,32 @@
 Staff holiday requests and approvals for 42 employees (London and Newcastle).
 See the master build plan (v1.0) for the full scope.
 
-**Status: design mock-up.** All data is fictional. There is no login or database yet.
+**Status: working test system on fictional data.** Sign-in, requests, approvals and the planner
+run against a real Supabase database. No real staff data yet (see docs/database.md).
 
-## Screens in the mock-up
-| Page | What it shows |
-| --- | --- |
-| `/` | Sign-in (demo buttons jump to the next screen) |
-| `/employee` | Staff dashboard: days available, breakdown, requests |
-| `/request` | Pick dates, see working days, return date and balance |
-| `/manager` | Team cover and approve / decline (a reason is required to decline) |
-| `/planner` | Monthly grid replacing the Excel planner |
+## Screens
+| Page | Who | What it does |
+| --- | --- | --- |
+| `/` | everyone | Sign in with employee number + password |
+| `/employee` | everyone | Days available, breakdown, own requests, ask to cancel |
+| `/request` | everyone | Pick dates, see cost and return date, send (the database re-checks every rule) |
+| `/manager` | managers, admin | Team cover, approve / decline (reason required) |
+| `/planner` | managers, admin | Monthly grid by team (replaces the Excel planner) |
+
+## Test sign-ins (fictional)
+Employee numbers: `0028` staff, `0004` manager (Peter, Kitchen), `0001` administrator (Mark).
+The password is not stored in the repo.
 
 ## Run it
-```
-npm install
-npm run dev
-```
-Then open http://localhost:3000
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in the publishable key
+3. `npm run dev`, then open http://localhost:3000
 
-## Tools
-Next.js, TypeScript, Tailwind CSS, Lucide icons. Planned next: Supabase (logins and data) and Vercel (hosting).
+## How it fits together
+- **Next.js + TypeScript + Tailwind**: the screens (`app/`, `components/`)
+- **Supabase**: logins, data and the rules (see `docs/database.md`)
+- **`staff-login` Supabase Edge Function**: turns an employee number into a sign-in, with one vague error for every failure
+- `proxy.ts` keeps sign-ins fresh and sends signed-out visitors to the login page
+- **Vercel**: hosting. Needs the two `NEXT_PUBLIC_SUPABASE_*` settings from `.env.example`.
+
+Before real staff use this: remove the demo-number hint on the login page, replace the demo accounts, and finish the "Decisions before live use" list in the plan.
