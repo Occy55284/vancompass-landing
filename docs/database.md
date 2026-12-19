@@ -39,8 +39,15 @@ Signed-out redirect, bad login message, staff cannot open the manager page, noti
 manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 on the planner.
 
 ## Not built yet
-Invitation emails and password recovery, notifications inbox,
+Notifications inbox,
 PDF/Excel export, settings screens, year-end rollover, mobile install (PWA), automated tests.
 
 ## Employee administration (admin only)
 Functions `admin_save_employee`, `admin_set_status` and `admin_adjust_entitlement` do all changes and write to `audit_log`. Admins cannot change their own role or status. Email cannot be changed once a person has a login.
+
+## Sign-in links (no email needed)
+On a person's admin page Mark taps "Make a sign-in link" (or "password reset link" if they already have a login) and
+copies or shares the message by text/WhatsApp. The link is `/join/<secret>`: one use, 7 days, a new link cancels the old one.
+Only a SHA-256 fingerprint of the secret is stored (`setup_links`, no direct access; function `admin_create_setup_link`).
+The `staff-setup` Edge Function checks the link and sets the password. Tested: first sign-in, reset, reuse refused,
+expired refused, made-up refused, short and mismatched passwords refused, staff cannot open admin pages.

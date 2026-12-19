@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Header from "@/components/Header";
 import EmployeeForm from "@/components/EmployeeForm";
 import AdminActions from "@/components/AdminActions";
+import SetupLink from "@/components/SetupLink";
 import { Card, StatusBadge } from "@/components/ui";
 import { getMe } from "@/lib/data";
 import { HOLIDAY_YEAR } from "@/lib/config";
@@ -60,6 +61,8 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
     const d = a.details ?? {};
     if (a.action === "employee_created") return "Created the profile";
     if (a.action === "employee_status") return `Account status changed from ${d.from} to ${d.to}`;
+    if (a.action === "setup_link_created") return d.has_login ? "Password reset link made" : "Sign-in link made";
+    if (a.action === "setup_link_used") return d.had_login ? "Chose a new password using the link" : "Set up their login using the link";
     if (a.action === "entitlement_adjusted") {
       const days = Number(d.days);
       return `Allowance ${days > 0 ? "+" : ""}${days} days for ${d.year}. Reason: ${d.reason}`;
@@ -116,6 +119,11 @@ export default async function EmployeeDetail({ params }: { params: Promise<{ id:
         <Card>
           <h2 className="mb-3 font-semibold">Account and allowance actions</h2>
           <AdminActions id={e.id} name={e.full_name} status={e.status} isSelf={e.id === me.id} pendingCount={pendingCount} />
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-semibold">{e.auth_user_id ? "Password reset link" : "Sign-in link"}</h2>
+          <SetupLink id={e.id} firstName={e.full_name.split(" ")[0]} hasLogin={Boolean(e.auth_user_id)} active={e.status === "active"} />
         </Card>
 
         <Card>
