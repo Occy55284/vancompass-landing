@@ -39,5 +39,8 @@ Signed-out redirect, bad login message, staff cannot open the manager page, noti
 manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 on the planner.
 
 ## Not built yet
-Invitation emails and password recovery, employee admin screens (add / transfer / suspend), notifications inbox,
+Invitation emails and password recovery, notifications inbox,
 PDF/Excel export, settings screens, year-end rollover, mobile install (PWA), automated tests.
+
+## Employee administration (admin only)
+Functions `admin_save_employee`, `admin_set_status` and `admin_adjust_entitlement` do all changes and write to `audit_log`. Admins cannot change their own role or status. Email cannot be changed once a person has a login.

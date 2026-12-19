@@ -22,7 +22,7 @@ export async function getMe() {
     .select("id, full_name, employee_number, role, team_id")
     .eq("auth_user_id", user.id)
     .maybeSingle();
-  if (!data) redirect("/");
+  if (!data) redirect("/?reason=inactive");
 
   return { supabase, me: data as Me };
 }

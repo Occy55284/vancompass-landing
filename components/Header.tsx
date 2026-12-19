@@ -21,7 +21,12 @@ const managerLinks = [
 
 // Top bar shown on every screen after sign-in. Managers get extra links.
 export default function Header({ role, name }: Props) {
-  const links = role === "employee" ? staffLinks : managerLinks;
+  const links =
+    role === "employee"
+      ? staffLinks
+      : role === "admin"
+        ? [...managerLinks.slice(0, 2), { href: "/admin/employees", label: "Employees" }, ...managerLinks.slice(2)]
+        : managerLinks;
   return (
     <header className="bg-navy text-white">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
