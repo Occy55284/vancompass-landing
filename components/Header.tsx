@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { CalendarDays } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
+import SignOutButton from "./SignOutButton";
+
+type Props = {
+  role: "employee" | "manager" | "admin";
+  name: string;
+};
+
+const staffLinks = [
+  { href: "/employee", label: "Home" },
+  { href: "/request", label: "Request" },
+];
+const managerLinks = [
+  { href: "/manager", label: "Dashboard" },
+  { href: "/planner", label: "Planner" },
+  { href: "/employee", label: "My holidays" },
+  { href: "/request", label: "Request" },
+];
+
+// Top bar shown on every screen after sign-in. Managers get extra links.
+export default function Header({ role, name }: Props) {
+  const links = role === "employee" ? staffLinks : managerLinks;
+  return (
+    <header className="bg-navy text-white">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
+        <Link href="/home" className="flex items-center gap-2 py-2 font-semibold">
+          <CalendarDays size={22} aria-hidden />
+          Holiday Planner
+        </Link>
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="rounded-md px-3 py-3 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {l.label}
+            </Link>
+          ))}
+          <ThemeToggle />
+          <SignOutButton />
+        </nav>
+      </div>
+      <p className="bg-teal px-4 py-1 text-center text-xs">
+        Signed in as {name} · test system with fictional data only
+      </p>
+    </header>
+  );
+}
