@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  if (!user && path !== "/") {
+  if (!user && path !== "/" && !path.startsWith("/join/")) {
     return NextResponse.redirect(new URL("/", request.url));
   }
   if (user && path === "/" && !request.nextUrl.searchParams.has("reason")) {
