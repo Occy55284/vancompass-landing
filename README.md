@@ -14,6 +14,7 @@ run against a real Supabase database. No real staff data yet (see docs/database.
 | `/request` | everyone | Pick dates, see cost and return date, send (the database re-checks every rule) |
 | `/manager` | managers, admin | Team cover, approve / decline (reason required) |
 | `/planner` | managers, admin | Monthly grid by team (replaces the Excel planner) |
+| `/admin/employees` | admin only | Add, edit, transfer, suspend / archive staff; adjust allowances; change log |
 
 ## Test sign-ins (fictional)
 Employee numbers: `0028` staff, `0004` manager (Peter, Kitchen), `0001` administrator (Mark).

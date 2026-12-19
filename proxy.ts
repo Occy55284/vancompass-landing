@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
   if (!user && path !== "/") {
     return NextResponse.redirect(new URL("/", request.url));
   }
-  if (user && path === "/") {
+  if (user && path === "/" && !request.nextUrl.searchParams.has("reason")) {
     return NextResponse.redirect(new URL("/home", request.url));
   }
   return response;

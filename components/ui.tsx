@@ -40,3 +40,7 @@ export function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
+
+// Shared look for text boxes and drop-downs.
+export const inputCls =
+  "h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-navy dark:border-white/20 dark:bg-[#0b1a28] dark:text-white";
