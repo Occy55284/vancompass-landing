@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Lets us switch to dark mode by adding the "dark" class to the page */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand colours: navy, white and teal (from the master build plan) */
+@theme inline {
+  --color-navy: #12304a;
+  --color-navy-soft: #1d4468;
+  --color-teal: #0f8a7e;
+  --color-teal-soft: #d8f0ed;
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: #f4f7fa;
+  color: #12304a;
+}
+.dark body {
+  background: #0b1a28;
+  color: #e6eef5;
+}
