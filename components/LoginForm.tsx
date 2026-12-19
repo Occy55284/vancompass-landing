@@ -109,10 +109,6 @@ export default function LoginForm({ inactive }: { inactive: boolean }) {
             <p className="text-center text-sm text-slate-500 dark:text-slate-300">
               Forgotten your password? Ask your manager to send a reset link.
             </p>
-            <p className="rounded-lg bg-teal-soft p-3 text-center text-xs text-navy dark:bg-teal/20 dark:text-white">
-              Test system. Demo numbers: <strong>0028</strong> staff, <strong>0004</strong> manager,{" "}
-              <strong>0001</strong> administrator.
-            </p>
           </form>
         </div>
       </div>

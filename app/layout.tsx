@@ -9,7 +9,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "Holiday Planner",
-  description: "Staff holiday requests and approvals (design mock-up)",
+  description: "Staff holiday requests and approvals",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
