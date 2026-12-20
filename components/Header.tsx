@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogoIcon } from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import SignOutButton from "./SignOutButton";
+import NotificationBell from "./NotificationBell";
 
 type Props = {
   role: "employee" | "manager" | "admin";
@@ -44,6 +45,7 @@ export default function Header({ role, name }: Props) {
               {l.label}
             </Link>
           ))}
+          <NotificationBell />
           <ThemeToggle />
           <SignOutButton />
         </nav>
