@@ -20,3 +20,19 @@ body {
   background: #0b1a28;
   color: #e6eef5;
 }
+
+/* Printing the planner: landscape, white, no browser margins wasted */
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  body {
+    background: #fff !important;
+    color: #12304a !important;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
