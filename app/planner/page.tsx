@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import Header from "@/components/Header";
 import { Card } from "@/components/ui";
+import PrintButton from "@/components/PrintButton";
 import { getMe, isManager } from "@/lib/data";
 import { HOLIDAY_YEAR } from "@/lib/config";
 import { isWeekend, toKey } from "@/lib/days";
@@ -67,10 +68,15 @@ export default async function Planner({
   return (
     <>
       <Header role={me.role} name={me.full_name} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6">
-        <h1 className="text-xl font-bold">Planner</h1>
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6 print:max-w-none print:space-y-2 print:p-0">
+        <h1 className="text-xl font-bold print:text-base">
+          Planner
+          <span className="hidden print:inline">
+            {" "}– {selectedTeam?.name ?? "All staff"}, {first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+          </span>
+        </h1>
 
-        <nav aria-label="Team" className="flex flex-wrap gap-2">
+        <nav aria-label="Team" className="flex flex-wrap gap-2 print:hidden">
           {[{ id: "all", name: "All staff" }, ...teams].map((t) => (
             <Link
               key={t.id}
@@ -87,7 +93,7 @@ export default async function Planner({
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 print:hidden">
           {month > 0 ? (
             <Link href={href(month - 1, selected)} aria-label="Previous month" className="rounded-full p-2 hover:bg-slate-200 dark:hover:bg-white/10">
               <ChevronLeft />
@@ -107,6 +113,24 @@ export default async function Planner({
           )}
         </div>
 
+        <div className="flex flex-wrap gap-2 print:hidden" aria-label="Downloads">
+          <a
+            href={`/export/planner?team=${selected}`}
+            download
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 dark:border-white/20 dark:hover:bg-white/10"
+          >
+            <Download size={16} aria-hidden /> Planner (Excel)
+          </a>
+          <a
+            href={`/export/balances?team=${selected}`}
+            download
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 dark:border-white/20 dark:hover:bg-white/10"
+          >
+            <Download size={16} aria-hidden /> Balances (Excel)
+          </a>
+          <PrintButton />
+        </div>
+
         <ul className="flex flex-wrap gap-4 text-sm" aria-label="Key">
           <li><span className="mr-1 inline-block h-3 w-3 rounded bg-teal" /> Approved (A)</li>
           <li><span className="mr-1 inline-block h-3 w-3 rounded bg-amber-400" /> Pending (P)</li>
@@ -115,20 +139,20 @@ export default async function Planner({
           <li><span className="mr-1 inline-block h-3 w-3 rounded bg-sky-300 dark:bg-sky-700" /> Bank holiday (BH)</li>
         </ul>
 
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full border-collapse text-sm">
+        <Card className="overflow-x-auto p-0 print:overflow-visible print:shadow-none">
+          <table className="w-full border-collapse text-sm print:text-[7px] print:leading-tight">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 bg-white p-2 text-left dark:bg-[#12273a]">Date</th>
+                <th className="sticky left-0 z-10 bg-white p-2 text-left print:p-0.5 dark:bg-[#12273a]">Date</th>
                 {people.map((p) => (
-                  <th key={p.id} className="min-w-20 p-2 text-left align-bottom text-xs">
+                  <th key={p.id} className="min-w-20 p-2 text-left align-bottom text-xs print:min-w-0 print:break-words print:p-0.5 print:text-[7px]">
                     {p.full_name}
                     <span className="block font-normal text-slate-500 dark:text-slate-300">
                       {balance.get(p.id) ?? "–"} left
                     </span>
                   </th>
                 ))}
-                <th className="p-2 text-left">Away</th>
+                <th className="p-2 text-left print:p-0.5">Away</th>
               </tr>
             </thead>
             <tbody>
@@ -143,7 +167,7 @@ export default async function Planner({
                   <tr key={key} className="border-t border-slate-200 dark:border-white/10">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 whitespace-nowrap bg-white p-2 text-left font-medium dark:bg-[#12273a]"
+                      className="sticky left-0 z-10 whitespace-nowrap bg-white p-2 text-left font-medium print:p-0.5 dark:bg-[#12273a]"
                     >
                       {d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}
                     </th>
@@ -157,12 +181,12 @@ export default async function Planner({
                       else if (r?.status === "pending") { cls = "bg-amber-400 text-navy"; label = "P"; }
                       else if (r?.status === "cancellation_pending") { cls = "bg-violet-400 text-navy"; label = "C"; }
                       return (
-                        <td key={p.id} className={`p-2 text-center font-semibold ${cls}`}>
+                        <td key={p.id} className={`p-2 text-center font-semibold print:p-0 ${cls}`}>
                           {label}
                         </td>
                       );
                     })}
-                    <td className={`whitespace-nowrap p-2 font-semibold ${atLimit ? "text-amber-700 dark:text-amber-300" : ""}`}>
+                    <td className={`whitespace-nowrap p-2 font-semibold print:p-0.5 ${atLimit ? "text-amber-700 dark:text-amber-300" : ""}`}>
                       {weekend || bh ? "" : limit !== undefined ? `${off} of ${limit}${atLimit ? " ⚠" : ""}` : off}
                     </td>
                   </tr>

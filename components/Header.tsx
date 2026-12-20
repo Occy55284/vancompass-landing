@@ -29,7 +29,7 @@ export default function Header({ role, name }: Props) {
         ? [...managerLinks.slice(0, 2), { href: "/admin/employees", label: "Employees" }, ...managerLinks.slice(2)]
         : managerLinks;
   return (
-    <header className="bg-navy text-white">
+    <header className="bg-navy text-white print:hidden">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
         <Link href="/home" className="flex items-center gap-2 py-2 font-semibold">
           <LogoIcon size={28} />

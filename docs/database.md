@@ -39,7 +39,7 @@ Signed-out redirect, bad login message, staff cannot open the manager page, noti
 manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 on the planner.
 
 ## Not built yet
-PDF/Excel export, settings screens, year-end rollover, automated tests.
+Settings screens, year-end rollover, automated tests.
 
 ## Employee administration (admin only)
 Functions `admin_save_employee`, `admin_set_status` and `admin_adjust_entitlement` do all changes and write to `audit_log`. Admins cannot change their own role or status. Email cannot be changed once a person has a login.
@@ -63,3 +63,10 @@ Bell in the top bar (`NotificationBell`) and an inbox at `/notifications`. Datab
 - decision (approve / decline / cancel) -> the person concerned (written by `decide_request`)
 People can only see their own notifications and can only change `read_at` (column-level permission).
 Tested in a rolled-back database test (12 checks) and in the browser (request -> manager bell -> read -> approve -> staff bell).
+
+## Exports (managers and admin)
+On the Planner page: **Planner (Excel)** (`/export/planner`, one sheet per month, people down the side, days across, A/P/C/BH colours),
+**Balances (Excel)** (`/export/balances`: allowance, carried over, adjustment, total, taken, booked, pending, left) and
+**Print / save as PDF** (browser print, landscape, forced to light mode). Both downloads accept `?team=<id>` or `all`.
+They run as the signed-in person, so the database limits each file to the people they may see (Peter: his team; Mark: everyone).
+Staff get a 403; signed-out visitors go to the login page. "Taken" = approved and already finished, "Booked" = approved and still to come.
