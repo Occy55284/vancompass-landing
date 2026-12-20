@@ -40,7 +40,7 @@ manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 o
 
 ## Not built yet
 Notifications inbox,
-PDF/Excel export, settings screens, year-end rollover, mobile install (PWA), automated tests.
+PDF/Excel export, settings screens, year-end rollover, automated tests.
 
 ## Employee administration (admin only)
 Functions `admin_save_employee`, `admin_set_status` and `admin_adjust_entitlement` do all changes and write to `audit_log`. Admins cannot change their own role or status. Email cannot be changed once a person has a login.
@@ -51,3 +51,8 @@ copies or shares the message by text/WhatsApp. The link is `/join/<secret>`: one
 Only a SHA-256 fingerprint of the secret is stored (`setup_links`, no direct access; function `admin_create_setup_link`).
 The `staff-setup` Edge Function checks the link and sets the password. Tested: first sign-in, reset, reuse refused,
 expired refused, made-up refused, short and mismatched passwords refused, staff cannot open admin pages.
+
+## Install on a phone (PWA)
+`app/manifest.ts` makes the app installable ("Add to Home Screen"): name, colours, icons (`public/icon-*.png`).
+The manifest is excluded from the sign-in redirect in `proxy.ts` so it loads for signed-out visitors.
+There is deliberately no offline cache: staff data is never stored by a service worker.
