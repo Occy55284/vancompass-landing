@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
 
@@ -61,10 +61,8 @@ export default function LoginForm({ inactive }: { inactive: boolean }) {
       </div>
       <div className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-navy shadow-xl dark:bg-[#12273a] dark:text-white">
-          <div className="mb-6 flex items-center gap-2 text-teal">
-            <CalendarDays size={28} aria-hidden />
-            <h1 className="text-2xl font-bold text-navy dark:text-white">Holiday Planner</h1>
-          </div>
+          <Logo />
+          <h1 className="sr-only">Holiday Planner</h1>
           <form onSubmit={submit} className="space-y-4">
             <div>
               <label htmlFor="emp" className="mb-1 block text-sm font-medium">

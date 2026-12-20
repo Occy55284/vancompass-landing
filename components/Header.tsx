@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { LogoIcon } from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import SignOutButton from "./SignOutButton";
 
@@ -31,7 +31,7 @@ export default function Header({ role, name }: Props) {
     <header className="bg-navy text-white">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
         <Link href="/home" className="flex items-center gap-2 py-2 font-semibold">
-          <CalendarDays size={22} aria-hidden />
+          <LogoIcon size={28} />
           Holiday Planner
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
