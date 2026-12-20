@@ -39,7 +39,6 @@ Signed-out redirect, bad login message, staff cannot open the manager page, noti
 manager sees only their team, approve moves balance 25 -> 20, Mark sees all 42 on the planner.
 
 ## Not built yet
-Notifications inbox,
 PDF/Excel export, settings screens, year-end rollover, automated tests.
 
 ## Employee administration (admin only)
@@ -56,3 +55,11 @@ expired refused, made-up refused, short and mismatched passwords refused, staff 
 `app/manifest.ts` makes the app installable ("Add to Home Screen"): name, colours, icons (`public/icon-*.png`).
 The manifest is excluded from the sign-in redirect in `proxy.ts` so it loads for signed-out visitors.
 There is deliberately no offline cache: staff data is never stored by a service worker.
+
+## Notifications (in-app inbox)
+Bell in the top bar (`NotificationBell`) and an inbox at `/notifications`. Database triggers write the notifications:
+- new request -> the managers of that person's team (managers' and the administrator's own requests go to the administrator; nobody is told about their own)
+- cancellation asked for -> the same people
+- decision (approve / decline / cancel) -> the person concerned (written by `decide_request`)
+People can only see their own notifications and can only change `read_at` (column-level permission).
+Tested in a rolled-back database test (12 checks) and in the browser (request -> manager bell -> read -> approve -> staff bell).
