@@ -11,7 +11,7 @@ notifications, audit_log, settings.
 ## Rules enforced by the database (not just the screens)
 - Staff see only their own records; managers see only their teams; Mark (admin) sees all.
 - Working days are counted by the server (Mon-Fri, minus bank holidays). 3-14 May 2027 = 9.
-- New requests refused for: short notice, too long, no working days, not enough days, crossing a year, overlapping dates.
+- New requests refused for: short notice, too long (only if a longest-request limit is set), no working days, not enough days, crossing a year, overlapping dates.
 - Days come off only when a request is approved, exactly once (`decide_request` locks the row).
 - Declines need a reason. Other managers' own requests can only be decided by Mark.
 - A "restricted pair" (the Head Chef and one named colleague; the administrator and one manager) cannot both be approved for the same dates.
@@ -20,7 +20,7 @@ notifications, audit_log, settings.
 
 ## Assumptions (open decisions in the plan: change in the `settings` table)
 - notice_days = 14 calendar days
-- max_consecutive_days = 14 (first to last day off)
+- max_consecutive_days = 0, meaning no limit (was 14; removed at the administrator's request on 22 Dec 2026; set a number on the Settings screen to bring it back)
 - A request must stay within one calendar year (split it in two otherwise)
 - Pending requests do not reduce the balance; the department limit only warns, never blocks
 - A restricted pair is blocked at approval time, not at request time
