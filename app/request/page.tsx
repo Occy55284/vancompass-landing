@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import { Card } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { HOLIDAY_YEAR } from "@/lib/config";
-import { formatDate, previewRequest, toKey } from "@/lib/days";
+import { formatDate, previewRequest, toKey, type BankHolidays } from "@/lib/days";
 
 type Who = { id: string; name: string; role: "employee" | "manager" | "admin" };
 
@@ -26,6 +26,7 @@ export default function RequestPage() {
   const supabase = createClient();
   const [who, setWho] = useState<Who | null>(null);
   const [available, setAvailable] = useState<number | null>(null);
+  const [bankHolidays, setBankHolidays] = useState<BankHolidays>({});
   const [start, setStart] = useState(defaultDates().start);
   const [end, setEnd] = useState(defaultDates().end);
   const [comment, setComment] = useState("");
@@ -46,13 +47,15 @@ export default function RequestPage() {
         .eq("auth_user_id", user.id)
         .maybeSingle();
       if (data) setWho({ id: data.id, name: data.full_name, role: data.role });
+      const bh = await supabase.from("bank_holidays").select("day, name");
+      setBankHolidays(Object.fromEntries((bh.data ?? []).map((b) => [b.day as string, b.name as string])));
       const bal = await supabase.rpc("my_available_days", { yr: HOLIDAY_YEAR });
       setAvailable(Number(bal.data ?? 0));
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const preview = start && end ? previewRequest(start, end) : null;
+  const preview = start && end ? previewRequest(start, end, bankHolidays) : null;
 
   // Ask the database whether the team is close to its limit (it never names colleagues).
   useEffect(() => {

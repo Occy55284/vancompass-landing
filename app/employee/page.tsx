@@ -2,7 +2,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import CancelButton from "@/components/CancelButton";
 import { Card, StatusBadge } from "@/components/ui";
-import { getMe } from "@/lib/data";
+import { getBankHolidays, getMe } from "@/lib/data";
 import { HOLIDAY_YEAR } from "@/lib/config";
 import { toKey, formatDate, previewRequest } from "@/lib/days";
 import { formatRange } from "@/lib/format";
@@ -21,6 +21,7 @@ type Req = {
 export default async function EmployeeDashboard() {
   const { supabase, me } = await getMe();
 
+  const bankHolidays = await getBankHolidays(supabase);
   const [ent, reqs, bal] = await Promise.all([
     supabase
       .from("entitlements")
@@ -53,7 +54,7 @@ export default async function EmployeeDashboard() {
   const next = booked
     .filter((r) => r.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
-  const nextBack = next ? previewRequest(next.start_date, next.end_date)?.returnDate : null;
+  const nextBack = next ? previewRequest(next.start_date, next.end_date, bankHolidays)?.returnDate : null;
 
   const rows: [string, number][] = [
     ["Annual leave", annual],

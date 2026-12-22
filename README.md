@@ -1,10 +1,11 @@
 # Holiday Planner
 
-Staff holiday requests and approvals for 42 employees (London and Newcastle).
+Staff holiday requests and approvals for 41 employees (London and Newcastle).
 See the master build plan (v1.0) for the full scope.
 
-**Status: working test system on fictional data.** Sign-in, requests, approvals and the planner
-run against a real Supabase database. No real staff data yet (see docs/database.md).
+**Status: live.** Sign-in, requests, approvals, the planner, notifications, exports and the settings
+screen run against a real Supabase database. The 41 staff were loaded on 22 Dec 2026; their details live
+only in the database, never in this repo (see docs/database.md).
 
 ## Screens
 | Page | Who | What it does |
@@ -14,11 +15,12 @@ run against a real Supabase database. No real staff data yet (see docs/database.
 | `/request` | everyone | Pick dates, see cost and return date, send (the database re-checks every rule) |
 | `/manager` | managers, admin | Team cover, approve / decline (reason required) |
 | `/planner` | managers, admin | Monthly grid by team (replaces the Excel planner) |
-| `/admin/employees` | admin only | Add, edit, transfer, suspend / archive staff; adjust allowances; change log |
+| `/admin/employees` | admin only | Add, edit, transfer, suspend / archive staff; adjust allowances; send sign-in links; change log |
+| `/admin/settings` | admin only | Team "off at once" limits, notice and longest-request rules, bank holidays |
 
-## Test sign-ins (fictional)
-Employee numbers: `0028` staff, `0004` manager (Peter, Kitchen), `0001` administrator (Mark).
-The password is not stored in the repo.
+## Signing in
+Employee numbers (0001 upwards) are made-up sign-in IDs, not payroll numbers. The administrator sends each person
+a one-time link from the Employees page to choose a password. No passwords or staff details are stored in this repo.
 
 ## Run it
 1. `npm install`
@@ -32,4 +34,4 @@ The password is not stored in the repo.
 - `proxy.ts` keeps sign-ins fresh and sends signed-out visitors to the login page
 - **Vercel**: hosting. Needs the two `NEXT_PUBLIC_SUPABASE_*` settings from `.env.example`.
 
-Before real staff use this: remove the demo-number hint on the login page, replace the demo accounts, and finish the "Decisions before live use" list in the plan.
+Still open from the plan's "Decisions before live use": retention, backups and account ownership.
