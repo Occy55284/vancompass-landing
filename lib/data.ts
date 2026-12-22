@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import type { BankHolidays } from "@/lib/days";
 
 export type Me = {
   id: string;
@@ -28,3 +30,9 @@ export async function getMe() {
 }
 
 export const isManager = (me: Me) => me.role === "manager" || me.role === "admin";
+
+// The bank holidays the admin has set, as { "2027-05-03": "Early May bank holiday" }.
+export async function getBankHolidays(supabase: SupabaseClient): Promise<BankHolidays> {
+  const { data } = await supabase.from("bank_holidays").select("day, name");
+  return Object.fromEntries((data ?? []).map((b) => [b.day as string, b.name as string]));
+}

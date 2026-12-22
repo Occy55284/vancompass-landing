@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import DecisionList, { type DecisionItem } from "@/components/DecisionList";
 import { Card } from "@/components/ui";
-import { getMe, isManager } from "@/lib/data";
+import { getBankHolidays, getMe, isManager } from "@/lib/data";
 import { HOLIDAY_YEAR } from "@/lib/config";
 import { isWorkingDay, parseKey, toKey } from "@/lib/days";
 import { formatRange } from "@/lib/format";
@@ -25,6 +25,7 @@ export default async function ManagerDashboard() {
   const { supabase, me } = await getMe();
   if (!isManager(me)) redirect("/employee");
 
+  const bankHolidays = await getBankHolidays(supabase);
   const [teamsR, empsR, reqsR, balR] = await Promise.all([
     supabase.from("teams").select("id, name, max_off_at_once").order("name"),
     supabase.from("employees").select("id, full_name, team_id, role").eq("status", "active"),
@@ -55,7 +56,7 @@ export default async function ManagerDashboard() {
   function workingDaysOf(start: string, end: string) {
     const out: string[] = [];
     for (let d = parseKey(start); toKey(d) <= end; d.setDate(d.getDate() + 1)) {
-      if (isWorkingDay(d)) out.push(toKey(d));
+      if (isWorkingDay(d, bankHolidays)) out.push(toKey(d));
     }
     return out;
   }
@@ -70,7 +71,7 @@ export default async function ManagerDashboard() {
   }
 
   const today = toKey(new Date());
-  const todayWorking = isWorkingDay(parseKey(today));
+  const todayWorking = isWorkingDay(parseKey(today), bankHolidays);
 
   const items: DecisionItem[] = reqs
     .filter((r) => r.status === "pending" || r.status === "cancellation_pending")

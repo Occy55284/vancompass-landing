@@ -1,16 +1,9 @@
 // Working-day maths for the holiday year (England & Wales, 2027).
 // Rule from the plan: count Monday-Friday, skip weekends and bank holidays.
+// The database does the official count; this copy only previews it on screen.
 
-export const BANK_HOLIDAYS_2027: Record<string, string> = {
-  "2027-01-01": "New Year's Day",
-  "2027-03-26": "Good Friday",
-  "2027-03-29": "Easter Monday",
-  "2027-05-03": "Early May bank holiday",
-  "2027-05-31": "Spring bank holiday",
-  "2027-08-30": "Summer bank holiday",
-  "2027-12-27": "Christmas Day (substitute day)",
-  "2027-12-28": "Boxing Day (substitute day)",
-};
+// Bank holidays come from the database (Settings screen), as { "2027-05-03": "Early May bank holiday" }.
+export type BankHolidays = Record<string, string>;
 
 // Turns a Date into "2027-05-03". Uses local parts so time zones can't shift it.
 export function toKey(d: Date): string {
@@ -30,12 +23,12 @@ export function isWeekend(d: Date): boolean {
   return day === 0 || day === 6;
 }
 
-export function isBankHoliday(d: Date): boolean {
-  return toKey(d) in BANK_HOLIDAYS_2027;
+export function isBankHoliday(d: Date, bankHolidays: BankHolidays): boolean {
+  return toKey(d) in bankHolidays;
 }
 
-export function isWorkingDay(d: Date): boolean {
-  return !isWeekend(d) && !isBankHoliday(d);
+export function isWorkingDay(d: Date, bankHolidays: BankHolidays): boolean {
+  return !isWeekend(d) && !isBankHoliday(d, bankHolidays);
 }
 
 export type RequestPreview = {
@@ -45,7 +38,11 @@ export type RequestPreview = {
 };
 
 // Counts working days between two dates (both included) and finds the return date.
-export function previewRequest(startKey: string, endKey: string): RequestPreview | null {
+export function previewRequest(
+  startKey: string,
+  endKey: string,
+  bankHolidays: BankHolidays,
+): RequestPreview | null {
   const start = parseKey(startKey);
   const end = parseKey(endKey);
   if (end < start) return null;
@@ -53,10 +50,10 @@ export function previewRequest(startKey: string, endKey: string): RequestPreview
   let workingDays = 0;
   const excluded: { date: string; reason: string }[] = [];
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    if (isWorkingDay(d)) {
+    if (isWorkingDay(d, bankHolidays)) {
       workingDays++;
-    } else if (isBankHoliday(d)) {
-      excluded.push({ date: toKey(d), reason: BANK_HOLIDAYS_2027[toKey(d)] });
+    } else if (isBankHoliday(d, bankHolidays)) {
+      excluded.push({ date: toKey(d), reason: bankHolidays[toKey(d)] });
     } else {
       excluded.push({ date: toKey(d), reason: "Weekend" });
     }
@@ -66,7 +63,7 @@ export function previewRequest(startKey: string, endKey: string): RequestPreview
   const returnDate = new Date(end);
   do {
     returnDate.setDate(returnDate.getDate() + 1);
-  } while (!isWorkingDay(returnDate));
+  } while (!isWorkingDay(returnDate, bankHolidays));
 
   return { workingDays, excluded, returnDate };
 }

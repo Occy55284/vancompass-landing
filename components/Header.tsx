@@ -26,7 +26,7 @@ export default function Header({ role, name }: Props) {
     role === "employee"
       ? staffLinks
       : role === "admin"
-        ? [...managerLinks.slice(0, 2), { href: "/admin/employees", label: "Employees" }, ...managerLinks.slice(2)]
+        ? [...managerLinks.slice(0, 2), { href: "/admin/employees", label: "Employees" }, { href: "/admin/settings", label: "Settings" }, ...managerLinks.slice(2)]
         : managerLinks;
   return (
     <header className="bg-navy text-white print:hidden">
@@ -51,7 +51,7 @@ export default function Header({ role, name }: Props) {
         </nav>
       </div>
       <p className="bg-teal px-4 py-1 text-center text-xs">
-        Signed in as {name} · test system with fictional data only
+        Signed in as {name}
       </p>
     </header>
   );
