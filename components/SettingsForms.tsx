@@ -187,10 +187,10 @@ export function RuleSettings({ notice, longest }: { notice: string; longest: str
       <RuleRow
         settingKey="max_consecutive_days"
         label="Longest single request (days)"
-        help="From the first to the last day off, counting weekends."
+        help="From the first to the last day off, counting weekends. Enter 0 for no limit."
         initial={longest}
-        min={1}
-        max={60}
+        min={0}
+        max={366}
       />
     </ul>
   );
